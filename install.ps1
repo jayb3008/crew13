@@ -9,7 +9,9 @@
 & {
   $ErrorActionPreference = 'Stop'
   $ProgressPreference = 'SilentlyContinue'
-  $dest = if ($env:CREW_PROJECT) { (Get-Location).Path } else { $HOME }
+  $project = $env:CREW_PROJECT; $update = $env:CREW_UPDATE; $teamOnly = $env:CREW_TEAM_ONLY
+  Remove-Item Env:CREW_PROJECT, Env:CREW_UPDATE, Env:CREW_TEAM_ONLY -ErrorAction SilentlyContinue
+  $dest = if ($project) { (Get-Location).Path } else { $HOME }
   $tmp = Join-Path ([IO.Path]::GetTempPath()) ('crew13-' + [guid]::NewGuid())
   New-Item -ItemType Directory -Path $tmp | Out-Null
   $added = 0; $kept = 0; $replaced = 0
@@ -25,7 +27,7 @@
       $to = Join-Path $dest $rel
       if (Test-Path -LiteralPath $to) {
         if ([IO.File]::ReadAllText($to) -ceq [IO.File]::ReadAllText($f.FullName)) { $kept++; continue }
-        if (-not $env:CREW_UPDATE) { Write-Host "  kept yours: $rel"; $kept++; continue }
+        if (-not $update) { Write-Host "  kept yours: $rel"; $kept++; continue }
         Copy-Item -LiteralPath $to -Destination "$to.bak" -Force
         Copy-Item -LiteralPath $f.FullName -Destination $to -Force; $replaced++
       } else {
@@ -38,7 +40,7 @@
 
   $ErrorActionPreference = 'Continue'
   $failed = @()
-  if (-not $env:CREW_TEAM_ONLY) {
+  if (-not $teamOnly) {
     $steps = @()
     if (Get-Command claude -ErrorAction SilentlyContinue) {
       $steps += 'claude plugin marketplace add anthropics/claude-plugins-official'
@@ -47,7 +49,7 @@
       $steps += 'claude plugin install building-react-native-apps@callstack-agent-skills'
     } else { $failed += 'Claude Code was not found. Install it, then run this line again.' }
     if (Get-Command npx -ErrorAction SilentlyContinue) {
-      $g = if ($env:CREW_PROJECT) { '' } else { ' -g' }
+      $g = if ($project) { '' } else { ' -g' }
       $steps += "npx -y skills add vercel-labs/agent-skills --skill vercel-react-best-practices vercel-react-native-skills web-design-guidelines -a claude-code$g -y"
     } else { $failed += 'Node.js was not found, so the Vercel skills were skipped.' }
     Push-Location $dest
