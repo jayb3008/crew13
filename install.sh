@@ -1,21 +1,21 @@
 #!/usr/bin/env bash
-# Installs Satvix Agent Team into the current project folder.
-#   curl -fsSL https://raw.githubusercontent.com/jayb3008/satvix-agent-team/main/install.sh | bash
+# Installs Crew13 into the current project folder.
+#   curl -fsSL https://raw.githubusercontent.com/jayb3008/crew13/main/install.sh | bash
 # Team only, without companion skills:
-#   curl -fsSL https://raw.githubusercontent.com/jayb3008/satvix-agent-team/main/install.sh | bash -s -- --team-only
+#   curl -fsSL https://raw.githubusercontent.com/jayb3008/crew13/main/install.sh | bash -s -- --team-only
 # Files you already have are never replaced.
 
 main() {
   set -eu
-  local src="https://codeload.github.com/jayb3008/satvix-agent-team/tar.gz/refs/heads/main"
+  local src="https://codeload.github.com/jayb3008/crew13/tar.gz/refs/heads/main"
   local tmp root f to added=0 kept=0 failed=""
   tmp="$(mktemp -d)"
   trap "rm -rf '$tmp'" EXIT
 
-  echo "Downloading the agent team..."
+  echo "Downloading Crew13..."
   curl -fsSL "$src" -o "$tmp/team.tgz"
   tar -xzf "$tmp/team.tgz" -C "$tmp"
-  root="$tmp/satvix-agent-team-main"
+  root="$(find "$tmp" -mindepth 1 -maxdepth 1 -type d | head -n 1)"
 
   while IFS= read -r f; do
     to="./$f"
@@ -51,6 +51,6 @@ main() {
   fi
 
   if [ -n "$failed" ]; then echo "The team is installed, but these companion steps did not finish:$failed"; fi
-  echo "Agent team installed. Start claude, then type /team-setup"
+  echo "Crew13 installed. Start claude, then type /team-setup"
 }
 main "$@"

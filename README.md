@@ -1,4 +1,4 @@
-# Satvix Agent Team
+# Crew13
 
 A 13-agent dev team for [Claude Code](https://code.claude.com/docs), installed with one line. It plans, builds, tests and reviews web, mobile and backend features, makes landing pages, and asks for your yes before it pushes anything.
 
@@ -8,12 +8,12 @@ Open a terminal in your project folder and paste one line.
 
 **Mac or Linux**
 ```bash
-curl -fsSL https://raw.githubusercontent.com/jayb3008/satvix-agent-team/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/jayb3008/crew13/main/install.sh | bash
 ```
 
 **Windows PowerShell**
 ```powershell
-irm https://raw.githubusercontent.com/jayb3008/satvix-agent-team/main/install.ps1 | iex
+irm https://raw.githubusercontent.com/jayb3008/crew13/main/install.ps1 | iex
 ```
 
 Then start `claude` and type `/team-setup`.
@@ -23,10 +23,10 @@ The installer never replaces a file you already have. You need Claude Code. The 
 <details><summary>Install only the team, without companion skills</summary>
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/jayb3008/satvix-agent-team/main/install.sh | bash -s -- --team-only
+curl -fsSL https://raw.githubusercontent.com/jayb3008/crew13/main/install.sh | bash -s -- --team-only
 ```
 ```powershell
-$env:TEAM_ONLY=1; irm https://raw.githubusercontent.com/jayb3008/satvix-agent-team/main/install.ps1 | iex
+$env:TEAM_ONLY=1; irm https://raw.githubusercontent.com/jayb3008/crew13/main/install.ps1 | iex
 ```
 </details>
 

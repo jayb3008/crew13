@@ -1,7 +1,7 @@
-# Installs Satvix Agent Team into the current project folder.
-#   irm https://raw.githubusercontent.com/jayb3008/satvix-agent-team/main/install.ps1 | iex
+# Installs Crew13 into the current project folder.
+#   irm https://raw.githubusercontent.com/jayb3008/crew13/main/install.ps1 | iex
 # Team only, without companion skills:
-#   $env:TEAM_ONLY=1; irm https://raw.githubusercontent.com/jayb3008/satvix-agent-team/main/install.ps1 | iex
+#   $env:TEAM_ONLY=1; irm https://raw.githubusercontent.com/jayb3008/crew13/main/install.ps1 | iex
 # Files you already have are never replaced.
 
 & {
@@ -12,12 +12,12 @@
   New-Item -ItemType Directory -Path $tmp | Out-Null
   $added = 0; $kept = 0
   try {
-    Write-Host 'Downloading the agent team...'
+    Write-Host 'Downloading Crew13...'
     $zip = Join-Path $tmp 'team.zip'
-    Invoke-WebRequest -UseBasicParsing 'https://codeload.github.com/jayb3008/satvix-agent-team/zip/refs/heads/main' -OutFile $zip
+    Invoke-WebRequest -UseBasicParsing 'https://codeload.github.com/jayb3008/crew13/zip/refs/heads/main' -OutFile $zip
     Add-Type -AssemblyName System.IO.Compression.FileSystem
     [IO.Compression.ZipFile]::ExtractToDirectory($zip, $tmp)
-    $root = (Get-Item -LiteralPath (Join-Path $tmp 'satvix-agent-team-main')).FullName
+    $root = (Get-ChildItem -LiteralPath $tmp -Directory | Select-Object -First 1).FullName
     $files = @(Get-ChildItem -LiteralPath (Join-Path $root '.claude') -Recurse -File -Force) + @(Get-Item -LiteralPath (Join-Path $root 'TEAM-README.md'))
     foreach ($f in $files) {
       $rel = $f.FullName.Substring($root.Length + 1)
@@ -53,5 +53,5 @@
     }
   }
   if ($failed) { Write-Host 'The team is installed, but these companion steps did not finish:'; $failed | ForEach-Object { Write-Host "  $_" } }
-  Write-Host 'Agent team installed. Start claude, then type /team-setup'
+  Write-Host 'Crew13 installed. Start claude, then type /team-setup'
 }

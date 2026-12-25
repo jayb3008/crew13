@@ -1,4 +1,4 @@
-# Agent team for Claude Code
+# Crew13, an agent team for Claude Code
 
 Thirteen agents, six commands. Your main Claude session is the team lead.
 
