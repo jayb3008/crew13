@@ -11,6 +11,8 @@ $ARGUMENTS
 
 Agents cannot see this chat. They work through files in `docs/landing/`. This workflow replaces any other planning workflow.
 
+Read `../crew/MODELS.md` once and follow it: pass a `model` with every agent call, and keep token use low. Paths starting with `../` are relative to this skill's base directory.
+
 ## 1. Brief
 - If there are uncommitted changes, ask me what to do with them. Work on the branch `landing-page`.
 - Write `docs/landing/BRIEF.md`: business, offer, visitor, main action, contact, sections, languages, style, stack, and proven facts. Copy my facts exactly.

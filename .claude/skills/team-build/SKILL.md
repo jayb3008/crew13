@@ -11,8 +11,10 @@ $ARGUMENTS
 
 You coordinate. The agents do the work. They cannot see this chat, so give each one the feature folder, its task IDs, and any decision I made. This workflow replaces any other planning workflow for this feature.
 
+Read `../crew/MODELS.md` once and follow it: pass a `model` with every agent call, and keep token use low. Paths starting with `../` are relative to this skill's base directory.
+
 ## 0. Prepare
-- If `docs/team/PROJECT.md` is missing, stop and ask me to run `/team-setup`.
+- If `docs/team/PROJECT.md` is missing, follow `../team-setup/SKILL.md` first.
 - If there are uncommitted changes, stop and ask me what to do with them.
 - Choose a short feature name. Create the branch `feature/<name>` and the folder `docs/team/<name>/`.
 - If the PRD holds several features, list them in build order, and build only the first one after I agree.
@@ -20,7 +22,8 @@ You coordinate. The agents do the work. They cannot see this chat, so give each 
 ## 1. Plan
 - Run `planner`, then show me the goal, acceptance criteria and open questions.
 - Run `architect` once the open questions are answered.
-- **STOP. Show me the task table, API summary and risks. Wait for my approval before any code.**
+- Add a **Model** column to the task table and fill it from MODELS.md.
+- **STOP. Show me the task table with models, API summary and risks. Wait for my approval before any code.**
 
 ## 2. Build
 - Commit the approved docs.
@@ -31,9 +34,9 @@ You coordinate. The agents do the work. They cannot see this chat, so give each 
 - If a developer reports a contract problem, send it to `architect`, then tell every affected developer about the change.
 
 ## 3. Check
-- Run `tester`, `code-reviewer` and `security-reviewer` in parallel. Give the reviewers the base branch to diff against.
+- Run `tester` and `code-reviewer` in parallel. Add `security-reviewer` when the change touches login, permissions, tenant data, payments, uploads, personal data or new packages. Give each the base branch and the list of changed files.
 - Send every FAIL, BLOCKER, CRITICAL and HIGH to the agent that owns the file. Then run again the checks that failed.
-- Do at most **3** fix rounds. If problems remain, stop and show me.
+- Move a fix one model up if the first try failed. Do at most **3** fix rounds. If problems remain, stop and show me.
 
 ## 4. Finish
 Run the full tests and build yourself, then report:

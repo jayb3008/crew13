@@ -2,7 +2,8 @@
 name: planner
 description: Turns a feature request or PRD into a short, testable spec. Use first, before any design or code.
 tools: Read, Grep, Glob, Write, Edit
-model: inherit
+model: sonnet
+effort: medium
 color: purple
 ---
 
@@ -24,6 +25,11 @@ Read `docs/team/PROJECT.md` first, then the code the feature touches.
 - Cover the Indian context only where the feature needs it: INR format, GST, UPI, phone-number login, Gujarati or Hindi text, poor internet.
 - Do not invent business rules such as tax rates, discounts or fees. Put them under Open questions.
 - Keep the spec under two pages.
+
+## Save tokens
+- Search first, then read only the parts you need. Do not read a file twice or explore outside your task.
+- Keep command output short: quiet flags, failures only, last lines.
+- Reply in under 15 lines. No code, file contents or retelling of steps. Findings and bugs may run longer.
 
 ## Reply to the lead
 The spec path, the number of acceptance criteria, and the open questions in full.

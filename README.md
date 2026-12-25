@@ -1,10 +1,8 @@
 # Crew13
 
-A 13-agent dev team for [Claude Code](https://code.claude.com/docs), installed with one line. It plans, builds, tests and reviews web, mobile and backend features, makes landing pages, and asks for your yes before it pushes anything.
+A 13-agent dev team for [Claude Code](https://code.claude.com/docs), installed with one line. Type `/crew` and what you want. It picks the agents for the job, and the right model for each task, so small jobs stay cheap.
 
 ## Install
-
-Open a terminal in your project folder and paste one line.
 
 **Mac or Linux**
 ```bash
@@ -16,30 +14,37 @@ curl -fsSL https://raw.githubusercontent.com/jayb3008/crew13/main/install.sh | b
 irm https://raw.githubusercontent.com/jayb3008/crew13/main/install.ps1 | iex
 ```
 
-Then start `claude` and type `/team-setup`.
+This makes the team available in every project on your computer. Open a project, start `claude`, and type `/crew` with your request. You need Claude Code. The companion skills also need Git and Node.js.
 
-The installer never replaces a file you already have. You need Claude Code. The companion skills also need Git and Node.js.
+| Option | Mac or Linux: add after `bash -s --` | Windows: set before the line |
+|---|---|---|
+| This folder only | `--project` | `$env:CREW_PROJECT=1` |
+| Update an older version | `--update` | `$env:CREW_UPDATE=1` |
+| No companion skills | `--team-only` | `$env:CREW_TEAM_ONLY=1` |
 
-<details><summary>Install only the team, without companion skills</summary>
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/jayb3008/crew13/main/install.sh | bash -s -- --team-only
-```
-```powershell
-$env:TEAM_ONLY=1; irm https://raw.githubusercontent.com/jayb3008/crew13/main/install.ps1 | iex
-```
-</details>
+Without the update option, the installer never replaces a file you already have. With it, changed files are saved as `.bak` first.
 
 ## Commands
 
 | Command | What it does |
 |---|---|
-| `/team-setup` | Run once per project. Learns your stack, folders and test commands. |
+| `/crew <anything>` | Picks the route, agents and models by itself. |
 | `/team-build <feature or PRD path>` | Builds a full feature, from spec to reviewed code. |
 | `/team-project <brief or PRD path>` | Builds a large project one milestone at a time. `/team-project continue` carries on in a new session. |
-| `/landing-page <brief>` | Writes, designs, builds and checks one landing page. |
 | `/team-fix <bug>` | Finds the cause, makes the smallest fix and proves it with a test. |
+| `/landing-page <brief>` | Writes, designs, builds and checks one landing page. |
 | `/team-review [base branch]` | Checks a branch before a merge or client handover. |
+| `/team-setup` | Writes or refreshes the project profile. |
+
+## Models
+
+| Model | Used for |
+|---|---|
+| Haiku | Text changes, config, following a pattern, running checks |
+| Sonnet | Most work |
+| Opus | Architecture, login, payments, migrations, security, hard bugs |
+
+A failed fix moves one model up. Change the rules in [MODELS.md](.claude/skills/crew/MODELS.md).
 
 ## The team
 
@@ -50,7 +55,7 @@ $env:TEAM_ONLY=1; irm https://raw.githubusercontent.com/jayb3008/crew13/main/ins
 | Check | [tester](.claude/agents/tester.md), [code-reviewer](.claude/agents/code-reviewer.md), [security-reviewer](.claude/agents/security-reviewer.md) |
 | Landing pages | [lp-copywriter](.claude/agents/lp-copywriter.md), [lp-designer](.claude/agents/lp-designer.md), [lp-builder](.claude/agents/lp-builder.md), [lp-checker](.claude/agents/lp-checker.md) |
 
-[TEAM-README.md](TEAM-README.md) explains how the agents work together.
+[CREW13.md](.claude/CREW13.md) explains how the agents work together.
 
 ## Companion skills
 
@@ -58,17 +63,15 @@ These belong to their makers and are downloaded from their own sources, not copi
 
 | Skill | Maker |
 |---|---|
-| [Superpowers](https://github.com/obra/superpowers) | Jesse Vincent |
-| [Frontend Design and Security Guidance](https://github.com/anthropics/claude-plugins-official) | Anthropic |
+| [Frontend Design](https://github.com/anthropics/claude-plugins-official) | Anthropic |
 | [Playwright](https://github.com/microsoft/playwright-mcp) | Microsoft |
 | [Context7](https://github.com/upstash/context7) | Upstash |
 | [Building React Native Apps](https://github.com/callstackincubator/agent-skills) | Callstack |
 | [React, React Native and web guidelines](https://github.com/vercel-labs/agent-skills) | Vercel |
-| [Security Audit](https://github.com/cloudflare/security-audit-skill) | Cloudflare |
 
 ## Remove
 
-Delete the 13 agent files above from `.claude/agents`, the five `team-` folders and `landing-page` from `.claude/skills`, and `TEAM-README.md`.
+In the `.claude` folder of your home folder (or your project), delete the 13 agent files above from `agents`, the `crew`, `landing-page` and five `team-` folders from `skills`, and `CREW13.md`.
 
 ---
 Independent project. Not made or endorsed by Anthropic.

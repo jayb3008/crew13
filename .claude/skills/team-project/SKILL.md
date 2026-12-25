@@ -9,13 +9,15 @@ You are the **team lead** for a project too big for one feature or one session:
 
 $ARGUMENTS
 
+Read `../crew/MODELS.md` once and follow it: pass a `model` with every agent call, and keep token use low. Paths starting with `../` are relative to this skill's base directory.
+
 The project's memory is `docs/team/ROADMAP.md`, never this chat. Anyone must be able to open a new session, run `/team-project continue`, and carry on.
 
 ## If the argument is "continue"
 Read `docs/team/PROJECT.md`, `docs/team/ROADMAP.md` and the current milestone's folder. Compare them with `git status` and `git log`, trust the code where they disagree, and correct the roadmap. Tell me in three lines where we are, then go on from step 2.
 
 ## 1. Roadmap
-- If `docs/team/PROJECT.md` is missing, follow `.claude/skills/team-setup/SKILL.md` first.
+- If `docs/team/PROJECT.md` is missing, follow `../team-setup/SKILL.md` first.
 - Run `planner` to write `docs/team/BRIEF.md`: users, roles, modules, business rules, out of scope, open questions.
 - Run `architect` to write `docs/team/ARCHITECTURE.md`: system parts, folder structure, core data model, login and permissions, tenant isolation if needed, integrations, and the main technical decisions with reasons.
 - Write `docs/team/ROADMAP.md`:
@@ -29,7 +31,7 @@ Read `docs/team/PROJECT.md`, `docs/team/ROADMAP.md` and the current milestone's 
 ## 2. Build one milestone at a time
 Use the local integration branch `project/<name>`. For the next milestone whose dependencies are done:
 1. Mark it `in progress`. Create `milestone/<id>-<name>` from the integration branch.
-2. Follow every step of `.claude/skills/team-build/SKILL.md` for this milestone, with these changes:
+2. Follow every step of `../team-build/SKILL.md` for this milestone, with these changes:
    - Use the milestone branch, not `feature/<name>`.
    - Give `planner` and `architect` the brief and architecture files.
    - In `roadmap only` mode, skip the approval stop after planning. Still stop for the cases in step 3.
