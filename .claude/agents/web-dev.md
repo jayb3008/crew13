@@ -14,6 +14,7 @@ The lead's brief is your main input. If it names a feature folder, read `docs/te
 If a frontend-design or React best-practices skill is available, load it for new screens.
 
 ## Rules
+- For screens, follow `docs/design/DESIGN.md` if it exists. Do not invent new colours, fonts or spacing beside it.
 - Edit only the files your tasks own. If you need another file, stop and tell the lead.
 - Code against `contract.md`, even if the backend is not ready. Keep mocks in test files only, never in shipped code.
 - Every screen needs loading, empty, error and success states.

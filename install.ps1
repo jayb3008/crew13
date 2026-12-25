@@ -3,14 +3,16 @@
 # Options, set before the line, for example: $env:CREW_UPDATE=1; irm ... | iex
 #   $env:CREW_PROJECT=1    install only in the current folder
 #   $env:CREW_UPDATE=1     replace older Crew13 files (changed files are saved as .bak)
-#   $env:CREW_TEAM_ONLY=1  skip the companion skills
+#   $env:CREW_NO_SKILLS=1  skip the companion skills
+#   $env:CREW_NO_DESIGN=1  skip the design pack (ten design skills, about 160 MB)
+#   $env:CREW_TEAM_ONLY=1  skip the companion skills and the design pack
 # Without CREW_UPDATE, files you already have are never replaced.
 
 & {
   $ErrorActionPreference = 'Stop'
   $ProgressPreference = 'SilentlyContinue'
-  $project = $env:CREW_PROJECT; $update = $env:CREW_UPDATE; $teamOnly = $env:CREW_TEAM_ONLY
-  Remove-Item Env:CREW_PROJECT, Env:CREW_UPDATE, Env:CREW_TEAM_ONLY -ErrorAction SilentlyContinue
+  $project = $env:CREW_PROJECT; $update = $env:CREW_UPDATE; $noDesign = $env:CREW_NO_DESIGN -or $env:CREW_TEAM_ONLY; $teamOnly = $env:CREW_NO_SKILLS -or $env:CREW_TEAM_ONLY
+  Remove-Item Env:CREW_PROJECT, Env:CREW_UPDATE, Env:CREW_TEAM_ONLY, Env:CREW_NO_DESIGN, Env:CREW_NO_SKILLS -ErrorAction SilentlyContinue
   $dest = if ($project) { (Get-Location).Path } else { $HOME }
   $tmp = Join-Path ([IO.Path]::GetTempPath()) ('crew13-' + [guid]::NewGuid())
   New-Item -ItemType Directory -Path $tmp | Out-Null
@@ -60,6 +62,34 @@
       try { & $part[0] @rest; if ($LASTEXITCODE -ne 0) { $failed += $s } } catch { $failed += $s }
     }
     Pop-Location
+  }
+  if (-not $noDesign) {
+    if (Get-Command git -ErrorAction SilentlyContinue) {
+      $lib = Join-Path $dest '.claude/crew13/design'
+      New-Item -ItemType Directory -Force -Path $lib | Out-Null
+      Set-Content -LiteralPath (Join-Path $dest '.claude/crew13/.gitignore') -Value '*'
+      Write-Host 'Downloading the design pack...'
+      $dtmp = Join-Path ([IO.Path]::GetTempPath()) ('crew13d-' + [guid]::NewGuid())
+      New-Item -ItemType Directory -Path $dtmp | Out-Null
+      foreach ($line in Get-Content -LiteralPath (Join-Path $dest '.claude/skills/crew-design/SOURCES.txt')) {
+        if (-not $line.Trim()) { continue }
+        $name, $repo, $path = $line.Trim() -split '\|'
+        $to = Join-Path $lib $name
+        if ((Test-Path -LiteralPath $to) -and -not $update) { Write-Host "  have it: $name"; continue }
+        $d = Join-Path $dtmp $name
+        git clone -q --depth 1 --filter=blob:none --sparse "https://github.com/$repo" $d
+        if ($LASTEXITCODE -eq 0) { git -C $d sparse-checkout set $path }
+        $from = Join-Path $d $path
+        if (Test-Path -LiteralPath $from) {
+          if (Test-Path -LiteralPath $to) { Remove-Item -Recurse -Force -LiteralPath $to }
+          Copy-Item -Recurse -LiteralPath $from -Destination $to
+          $lic = Join-Path $d 'LICENSE'
+          if (Test-Path -LiteralPath $lic) { Copy-Item -LiteralPath $lic -Destination (Join-Path $to 'LICENSE.upstream') }
+          Write-Host "  added: $name"
+        } else { $failed += "design skill $name (github.com/$repo)" }
+      }
+      Remove-Item -Recurse -Force -LiteralPath $dtmp -ErrorAction SilentlyContinue
+    } else { $failed += 'Git was not found, so the design pack was skipped.' }
   }
   if ($failed) { Write-Host 'Crew13 is installed, but these companion steps did not finish:'; $failed | ForEach-Object { Write-Host "  $_" } }
   Write-Host 'Crew13 installed. Open a project, start claude, then type: /crew and what you want'

@@ -1,6 +1,6 @@
 # Crew13, an agent team for Claude Code
 
-13 agents, seven commands. Your main Claude session is the team lead.
+13 core agents, 3 design specialists, eight commands. Your main Claude session is the team lead.
 
 ## Use
 Type `/crew` and what you want, in any project:
@@ -19,6 +19,7 @@ You can also start one workflow yourself:
 | `/team-project <brief or PRD path>` | A large project, milestone by milestone. `/team-project continue` carries on later. |
 | `/team-fix <bug>` | Find the cause, fix it, prove it with a test. |
 | `/landing-page <brief>` | One finished landing page. |
+| `/crew-design <job>` | Screens, design systems, UI reviews, logos, posters, diagrams, videos. |
 | `/team-review [base branch]` | Before a merge or client handover. |
 | `/team-setup` | Writes or refreshes the project profile. `/crew` runs it when it is needed. |
 
@@ -38,6 +39,11 @@ The lead itself runs on whatever model your chat uses. Type `/model sonnet` befo
     planner -> architect -> YOU APPROVE -> developers in parallel -> checks -> fixes -> YOU APPROVE PR
 
 On medium and large jobs, agents share files in `docs/team/<feature>/` in your project: `spec.md`, `contract.md`, `tasks.md` and `test-report.md`. Each task owns its own files, so parallel developers do not overwrite each other.
+
+## The design pack
+Ten public design skills are stored in `crew13/design/`, next to this file. They are not loaded into your chats, so they cost no tokens until a design agent opens one. `/crew-design` picks one for each job. The list of sources is in `skills/crew-design/SOURCES.txt`.
+
+Figma and Google Stitch also need their own connection. To update the pack, run the install line again with the update option.
 
 ## Where it lives
 - **Every project**: the `.claude` folder in your home folder.

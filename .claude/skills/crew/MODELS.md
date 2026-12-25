@@ -6,7 +6,7 @@ Pass `model` when you start an agent. It overrides the default in the agent's fi
 | Model | Use it for |
 |---|---|
 | `haiku` | Work with one obvious answer: text and label changes, renames, config, translations into existing files, copying an existing pattern, running checks and reporting results |
-| `sonnet` | Most work: screens, normal APIs, tests, specs, code review, landing pages |
+| `sonnet` | Most work: screens, normal APIs, tests, specs, code review, landing pages, design |
 | `opus` | Work where a mistake is expensive: architecture, login and permissions, payments, tenant isolation, data migrations, offline sync, race conditions, security review, bugs with no clear cause |
 
 **Move up:** if an agent fails its check or says it is stuck, send the fix one model higher. Do not retry on the same model twice.

@@ -1,7 +1,7 @@
 ---
 name: crew
 description: Send any development job to the right agents on the right models, using as few tokens as possible.
-argument-hint: "[feature, bug, landing page, project or review]"
+argument-hint: "[feature, bug, design, landing page, project or review]"
 disable-model-invocation: true
 ---
 
@@ -23,6 +23,7 @@ Look at only the few files you need to judge the size.
 | **Large**: several features or a whole product | Follow `../team-project/SKILL.md` |
 | Bug | Tiny or small if the cause is clear, otherwise follow `../team-fix/SKILL.md` |
 | Landing page | Follow `../landing-page/SKILL.md` |
+| Mostly about looks: new or better screens, design system, logo, poster, diagram, video | Follow `../crew-design/SKILL.md` |
 | Review before merge or handover | Follow `../team-review/SKILL.md` |
 
 Read only the one workflow file you need. If you are torn between two sizes, take the smaller one and move up if it turns out harder.

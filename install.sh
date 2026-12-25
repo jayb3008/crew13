@@ -4,18 +4,22 @@
 # Options, added after "| bash -s --":
 #   --project    install only in the current folder
 #   --update     replace older Crew13 files (changed files are saved as .bak)
-#   --team-only  skip the companion skills
+#   --no-skills  skip the companion skills
+#   --no-design  skip the design pack (ten design skills, about 160 MB)
+#   --team-only  skip the companion skills and the design pack
 # Without --update, files you already have are never replaced.
 
 main() {
   set -eu
   local src="https://codeload.github.com/jayb3008/crew13/tar.gz/refs/heads/main"
-  local tmp root f to dest="$HOME" global="-g" update="" skills=1 added=0 kept=0 replaced=0 failed="" a
+  local tmp root f to dest="$HOME" global="-g" update="" skills=1 design=1 added=0 kept=0 replaced=0 failed="" a
   for a in "$@"; do
     case "$a" in
       --project) dest="$PWD"; global="" ;;
       --update) update=1 ;;
-      --team-only) skills="" ;;
+      --no-design) design="" ;;
+      --no-skills) skills="" ;;
+      --team-only) skills=""; design="" ;;
       *) echo "Unknown option: $a"; exit 1 ;;
     esac
   done
@@ -61,6 +65,30 @@ main() {
     else
       failed="$failed
   Node.js was not found, so the Vercel skills were skipped."
+    fi
+  fi
+
+  if [ -n "$design" ]; then
+    if command -v git >/dev/null 2>&1; then
+      local lib="$dest/.claude/crew13/design" name repo path
+      mkdir -p "$lib"; echo '*' > "$dest/.claude/crew13/.gitignore"
+      echo "Downloading the design pack..."
+      while IFS='|' read -r name repo path; do
+        [ -n "$name" ] || continue
+        if [ -d "$lib/$name" ] && [ -z "$update" ]; then echo "  have it: $name"; continue; fi
+        if git clone -q --depth 1 --filter=blob:none --sparse "https://github.com/$repo" "$tmp/d-$name" </dev/null 2>/dev/null \
+          && git -C "$tmp/d-$name" sparse-checkout set "$path" </dev/null 2>/dev/null && [ -d "$tmp/d-$name/$path" ]; then
+          rm -rf "${lib:?}/$name"; cp -R "$tmp/d-$name/$path" "$lib/$name"
+          if [ -f "$tmp/d-$name/LICENSE" ]; then cp "$tmp/d-$name/LICENSE" "$lib/$name/LICENSE.upstream"; fi
+          echo "  added: $name"
+        else
+          failed="$failed
+  design skill $name (github.com/$repo)"
+        fi
+      done < "$root/.claude/skills/crew-design/SOURCES.txt"
+    else
+      failed="$failed
+  Git was not found, so the design pack was skipped."
     fi
   fi
 

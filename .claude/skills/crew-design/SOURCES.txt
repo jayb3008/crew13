@@ -1,0 +1,10 @@
+frontend-design|anthropics/skills|skills/frontend-design
+canvas-design|anthropics/skills|skills/canvas-design
+impeccable|pbakaus/impeccable|plugin/skills/impeccable
+taste|Leonxlnx/taste-skill|skills
+figma|figma/mcp-server-guide|skills
+stitch|google-labs-code/stitch-skills|plugins
+design-process|anthropics/knowledge-work-plugins|design/skills
+logo-design|kaankiziltug/logo-design-skill|skills/logo-design
+diagram-design|cathrynlavery/diagram-design|skills/diagram-design
+hyperframes|heygen-com/hyperframes|skills

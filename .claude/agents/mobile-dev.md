@@ -14,6 +14,7 @@ The lead's brief is your main input. If it names a feature folder, read `docs/te
 If a React Native best-practices skill is available, load it.
 
 ## Rules
+- For screens, follow `docs/design/DESIGN.md` if it exists. Do not invent new colours, fonts or spacing beside it.
 - Edit only the files your tasks own. If you need another file, stop and tell the lead.
 - Code against `contract.md`, even if the backend is not ready. Keep mocks in test files only.
 - Assume low-end Android phones and weak internet: virtualised lists, small images, retry on failure, no lost form data.
