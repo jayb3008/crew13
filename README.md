@@ -73,5 +73,9 @@ These belong to their makers and are downloaded from their own sources, not copi
 
 In the `.claude` folder of your home folder (or your project), delete the 13 agent files above from `agents`, the `crew`, `landing-page` and five `team-` folders from `skills`, and `CREW13.md`.
 
+## Licence
+
+[MIT](LICENSE). The companion skills have their own licences.
+
 ---
 Independent project. Not made or endorsed by Anthropic.
