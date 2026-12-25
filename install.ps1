@@ -15,7 +15,8 @@
     Write-Host 'Downloading the agent team...'
     $zip = Join-Path $tmp 'team.zip'
     Invoke-WebRequest -UseBasicParsing 'https://codeload.github.com/jayb3008/satvix-agent-team/zip/refs/heads/main' -OutFile $zip
-    Expand-Archive -Path $zip -DestinationPath $tmp
+    Add-Type -AssemblyName System.IO.Compression.FileSystem
+    [IO.Compression.ZipFile]::ExtractToDirectory($zip, $tmp)
     $root = (Get-Item -LiteralPath (Join-Path $tmp 'satvix-agent-team-main')).FullName
     $files = @(Get-ChildItem -LiteralPath (Join-Path $root '.claude') -Recurse -File -Force) + @(Get-Item -LiteralPath (Join-Path $root 'TEAM-README.md'))
     foreach ($f in $files) {
