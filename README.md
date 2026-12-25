@@ -2,6 +2,8 @@
 
 A 13-agent dev team for [Claude Code](https://code.claude.com/docs), installed with one line. Type `/crew` and what you want. It picks the agents for the job, and the right model for each task, so small jobs stay cheap.
 
+**Website:** https://jayb3008.github.io/crew13/
+
 ## Install
 
 **Mac or Linux**
