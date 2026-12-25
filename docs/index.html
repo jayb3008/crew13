@@ -29,7 +29,7 @@ code{font:500 .9em ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}
 <body>
 
 <style>
-.top{background:var(--sun);color:var(--ink0);padding:18px max(5vw,16px) clamp(32px,4vw,56px)}
+.top{overflow-x:clip;background:var(--sun);color:var(--ink0);padding:18px max(5vw,16px) clamp(32px,4vw,56px)}
 nav{display:flex;flex-wrap:wrap;gap:4px 24px;align-items:center;margin-bottom:clamp(24px,3.5vw,48px)}
 nav b{font:800 26px/1 "Big Shoulders Display",Impact,sans-serif;margin-right:auto}
 nav a{font-weight:500;padding:10px 0;text-decoration:none}nav a:hover{text-decoration:underline}
@@ -51,6 +51,8 @@ h1{font-size:clamp(44px,5.8vw,80px);line-height:.94}
 .rail button{flex:0 1 128px;background:none;border:0;padding:0;transform-origin:50% 0;transition:transform .25s}
 .rail button:hover,.rail button:focus-visible{transform:rotate(-4deg)}
 .rail svg{display:block;width:100%;height:auto}
+@keyframes hang{0%{transform:translateX(70vw) rotate(18deg)}50%{transform:translateX(0) rotate(-13deg)}66%{transform:rotate(9deg)}80%{transform:rotate(-5deg)}91%{transform:rotate(2deg)}100%{transform:none}}
+.rail button{animation:hang 1.5s ease-out backwards;animation-delay:calc(var(--i)*70ms)}
 @media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:480px){.rail>span{flex-basis:46px;font-size:20px}nav a{font-size:15px}}
 </style>
@@ -99,6 +101,23 @@ h1{font-size:clamp(44px,5.8vw,80px);line-height:.94}
 </div></section>
 
 <style>
+.demo{background:var(--ink0);color:#fff;border-radius:14px;padding:22px 24px 26px;margin:8px 0 34px}
+#jobs{display:flex;flex-wrap:wrap;gap:8px}
+#jobs button{background:none;border:2px solid #7d6a9c;border-radius:8px;padding:8px 14px;font-weight:500}
+#jobs button:hover{border-color:#fff}#jobs button[aria-pressed=true]{background:var(--sun);border-color:var(--sun);color:var(--ink0);font-weight:700}
+.demo #typed{display:block;margin:20px 0 6px;min-height:1.5em;color:var(--sun)}
+.demo #typed.on::after{content:"";display:inline-block;width:.55em;height:1.1em;margin-left:2px;vertical-align:-.2em;background:var(--sun);animation:blink .8s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+#route{min-height:1.55em}
+#line-up{position:relative;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:0 10px;list-style:none;margin:18px 0 0;padding:6px 0 0;min-height:178px;align-content:start}
+#line-up::before{content:"";position:absolute;inset:0 0 auto;height:6px;border-radius:3px;background:#7d6a9c}
+#line-up li{text-align:center;font-size:14px;font-weight:700;transform-origin:50% 0}
+#line-up li.in{animation:drop .9s ease-out backwards}
+@keyframes drop{0%{transform:translateY(-14px) rotate(-16deg);opacity:0}30%{opacity:1}45%{transform:rotate(10deg)}70%{transform:rotate(-5deg)}100%{transform:none}}
+#line-up svg{display:block;width:100%;max-width:118px;height:auto;margin:0 auto 6px}#line-up svg path:first-child{stroke:#7d6a9c}
+#line-up .yes{align-self:center;background:var(--sun);color:var(--ink0);border-radius:8px;padding:12px 4px;line-height:1.2}
+#line-up .none{grid-column:1/-1;text-align:left;font-size:17px;font-weight:500;padding-top:26px}
+@media(max-width:760px){#line-up{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 8px;min-height:262px}.demo{padding:18px 16px 20px}}
 .cmds{background:var(--sun);color:var(--ink0)}
 .cmds .row{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:6px 40px;padding:20px 0;border-top:3px solid var(--ink0);align-items:center}
 .cmds h2+.row{margin-top:32px}.cmds p+.row{border-top:0}
@@ -119,6 +138,8 @@ h1{font-size:clamp(44px,5.8vw,80px);line-height:.94}
 <section class="band cmds"><div class="in">
 <h2>One command does the choosing</h2>
 <div class="row"><code>/crew add Excel export to the stock page</code><p>Use this for anything. A tiny change uses no agents, a small one uses one, and a full feature brings in the team.</p></div>
+<div class="demo"><div id="jobs" role="group" aria-label="Example jobs"></div>
+<code id="typed"></code><p id="route" role="status"></p><ul id="line-up"></ul></div>
 <p style="max-width:none;padding:22px 0 0;border-top:3px solid var(--ink0);font-weight:700">Or start a workflow yourself</p>
 <div class="row"><code>/team-build attendance for teachers and parents</code><p>Builds a full feature, from spec to reviewed code on its own branch.</p></div>
 <div class="row"><code>/team-project restaurant billing app</code><p>Builds a large project one milestone at a time. Type <b>/team-project continue</b> to carry on in a new session.</p></div>
@@ -275,9 +296,34 @@ const stages=[
 ['Build','#d9301c','#b02010',[['backend-dev','BACKEND'],['web-dev','WEB'],['mobile-dev','MOBILE'],['devops','DEVOPS']]],
 ['Check','#00706c','#005552',[['tester','TESTER'],['code-reviewer','CODE'],['security-reviewer','SECURITY']]],
 ['Pages','#b01274','#8c0b5b',[['lp-copywriter','COPY'],['lp-designer','DESIGN'],['lp-builder','BUILD'],['lp-checker','CHECK']]]];
-let n=0;
-const shirt=(name,c,d)=>`<svg viewBox="0 0 128 140" aria-hidden="true"><path d="M64 0v16M64 14 34 30M64 14l30 16" fill="none" stroke="#1f1235" stroke-width="4" stroke-linecap="round"/><path d="M46 25Q64 38 82 25L104 33 126 66 106 78 100 69V136H28V69L22 78 2 66 24 33Z" fill="${c}"/><path d="M84 26 104 33 126 66 106 78 100 69V136H84Z" fill="${d}"/><path d="M46 25Q64 38 82 25L88 27Q64 48 40 27Z" fill="#fff"/><path d="M2 66 22 78 25 73 6 61ZM126 66 106 78 103 73 122 61ZM28 129H100V136H28Z" fill="#fff"/><g fill="#fff" text-anchor="middle" font-family="Big Shoulders Display,Impact,sans-serif" font-weight="800"><text x="64" y="66" font-size="16.5">${name}</text><text x="64" y="118" font-size="56">${++n}</text></g></svg>`;
-$('rack').innerHTML=stages.map(([s,c,d,a])=>`<div class="rail"><span>${s}</span>${a.map(([f,l])=>`<button type="button" data-f="${f}" aria-label="Read the ${f} file" title="Read the ${f} file">${shirt(l,c,d)}</button>`).join('')}</div>`).join('');
+let n=0;const kit={};
+for(const[,c,d,a]of stages)for(const[f,l]of a)kit[f]=[l,c,d,++n];
+const shirt=(name,c,d,no)=>`<svg viewBox="0 0 128 140" aria-hidden="true"><path d="M64 0v16M64 14 34 30M64 14l30 16" fill="none" stroke="#1f1235" stroke-width="4" stroke-linecap="round"/><path d="M46 25Q64 38 82 25L104 33 126 66 106 78 100 69V136H28V69L22 78 2 66 24 33Z" fill="${c}"/><path d="M84 26 104 33 126 66 106 78 100 69V136H84Z" fill="${d}"/><path d="M46 25Q64 38 82 25L88 27Q64 48 40 27Z" fill="#fff"/><path d="M2 66 22 78 25 73 6 61ZM126 66 106 78 103 73 122 61ZM28 129H100V136H28Z" fill="#fff"/><g fill="#fff" text-anchor="middle" font-family="Big Shoulders Display,Impact,sans-serif" font-weight="800"><text x="64" y="66" font-size="16.5">${name}</text><text x="64" y="118" font-size="56">${no}</text></g></svg>`;
+$('rack').innerHTML=stages.map(([s,c,d,a])=>`<div class="rail"><span>${s}</span>${a.map(([f,l])=>`<button type="button" style="--i:${kit[f][3]}" data-f="${f}" aria-label="Read the ${f} file" title="Read the ${f} file">${shirt(...kit[f])}</button>`).join('')}</div>`).join('');
+
+// Demo: each inner list of agents starts together. The models follow MODELS.md.
+const jobs=[
+['Payment feature','/crew add UPI payment to the order page','Route: medium. The full team, one stage at a time.',[[['planner','Sonnet']],[['architect','Opus']],'yes',[['backend-dev','Opus'],['web-dev','Sonnet']],[['tester','Sonnet'],['code-reviewer','Sonnet'],['security-reviewer','Opus']]]],
+['Small change','/crew add Excel export to the stock page','Route: small. One developer is enough.',[[['web-dev','Sonnet']]]],
+['Typo','/crew fix the spelling in the page heading','Route: tiny. No agents needed.',[]],
+['Landing page','/crew landing page for a tyre shop','Route: landing page. The four-agent page crew.',[[['lp-copywriter','Sonnet']],[['lp-designer','Sonnet']],'yes',[['lp-builder','Sonnet']],[['lp-checker','Sonnet']]]]];
+const still=matchMedia('(prefers-reduced-motion:reduce)'),wait=ms=>new Promise(r=>setTimeout(r,ms));
+let turn=0;
+async function play(i,move){
+const me=++turn,[,cmd,route,groups]=jobs[i],go=move&&!still.matches,t=$('typed'),ul=$('line-up');
+[...$('jobs').children].forEach((b,k)=>b.setAttribute('aria-pressed',k===i));
+t.textContent=go?'':cmd;t.classList.toggle('on',go);$('route').textContent=go?'':route;ul.innerHTML='';
+if(go){for(const ch of cmd){t.textContent+=ch;await wait(26);if(me!==turn)return}await wait(350);if(me!==turn)return;t.classList.remove('on');$('route').textContent=route}
+if(!groups.length)ul.innerHTML='<li class="none">The team lead makes the change itself, so no agent has to start from zero.</li>';
+for(const g of groups){
+if(go){await wait(g==='yes'?500:620);if(me!==turn)return}
+ul.insertAdjacentHTML('beforeend',g==='yes'?`<li class="yes${go?' in':''}">Waits for your yes</li>`:g.map(([f,m])=>`<li${go?' class="in"':''}>${shirt(...kit[f])}${m}</li>`).join(''));
+}
+}
+$('jobs').innerHTML=jobs.map(([l],i)=>`<button type="button" data-j="${i}">${l}</button>`).join('');
+$('jobs').onclick=e=>{const b=e.target.closest('button');if(b)play(+b.dataset.j,true)};
+play(0,false);
+const seen=new IntersectionObserver(e=>{if(e[0].isIntersecting){seen.disconnect();play(0,true)}},{threshold:.6});seen.observe($('line-up'));
 
 const skills=[
 ['Frontend Design','Anthropic','Pages that do not look like a template','https://github.com/anthropics/claude-plugins-official'],
