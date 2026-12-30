@@ -71,6 +71,7 @@ It needs Git and Node.js 22.22.1 or newer. npm, pnpm and yarn work; with yarn or
 
 Type `/crew-office`. A page opens with a building where every agent has a desk. When Claude Code starts one, it rides the lift to its floor, the lights come on, and you see what it is doing. The page also shows who needs your OK, and today's tokens and cost for each agent.
 
+- **Opens by itself:** type `/crew-office` once per computer. After that, the office opens whenever you start work with `/crew` or another crew command. It uses the tab you already have open. `/crew-office auto off` turns this off.
 - **Look around:** drag to turn the building, scroll to zoom, and click a room or a person to go there. The buttons take you to each floor.
 - **Flat view** is a lighter pixel-art version. It opens by itself when a computer has no 3D graphics.
 

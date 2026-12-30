@@ -12,7 +12,7 @@ const home = mkdtempSync(join(tmpdir(), 'office test '));
 // Install to a folder with the real layout and a space in its name.
 const office = join(home, '.claude/crew13/office');
 const PORT = 21313, cfg = join(home, 'cfg');
-const env = { ...process.env, CREW13_PORT: String(PORT), CLAUDE_CONFIG_DIR: cfg };
+const env = { ...process.env, CREW13_PORT: String(PORT), CREW13_BROWSER: 'none', CLAUDE_CONFIG_DIR: cfg };
 const cli = (...a) => { const r = spawnSync(process.execPath, [join(office, 'office.mjs'), ...a], { env, encoding: 'utf8' }); return { code: r.status, out: r.stdout + r.stderr }; };
 const settings = () => JSON.parse(readFileSync(join(cfg, 'settings.json'), 'utf8'));
 const call = (path, { method = 'GET', headers = {}, body } = {}) => new Promise((ok, no) => {
@@ -103,6 +103,17 @@ test('the page and its scripts are served, and nothing else', async () => {
 test('an office from before an update is replaced', async () => {
   const old = JSON.parse((await call('/health')).body).version; writeFileSync(join(office, 'new.txt'), 'x'); cli('start', '--no-open');
   assert.notEqual(JSON.parse((await call('/health')).body).version, old);
+});
+
+test('crew work opens the office by itself, in one tab', async () => {
+  delete env.CI; const health = async () => { try { return JSON.parse((await call('/health')).body); } catch { return null; } }, rest = () => new Promise(r => setTimeout(r, 300));
+  cli('stop'); await rest();
+  for (const prompt of ['hello', 'please run /crew', '/crew-office stop', '/crewx']) { fire('UserPromptSubmit', { prompt }); assert.equal(await health(), null, prompt); }
+  fire('UserPromptSubmit', { prompt: '/crew add export' });
+  assert.equal((await health()).opened, 1); assert.equal((await state()).sessions[0].text, 'Reading your message');
+  fire('UserPromptSubmit', { prompt: '/team-fix login' }); assert.equal((await health()).opened, 1);
+  cli('stop'); await rest(); cli('auto', 'off'); fire('UserPromptSubmit', { prompt: '/crew x' }); assert.equal(await health(), null);
+  cli('auto', 'on'); fire('UserPromptSubmit', { prompt: '/crew x' }); assert.equal((await health()).opened, 1);
 });
 
 test('a closed office costs the hooks nothing, and remove takes them out', async () => {
