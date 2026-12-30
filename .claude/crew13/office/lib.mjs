@@ -62,7 +62,7 @@ export function shrink(h) {
   return null;
 }
 
-const priceList = JSON.parse(readFileSync(join(here, 'prices.json'), 'utf8')).models;
+let priceList = {}; try { priceList = JSON.parse(readFileSync(join(here, 'prices.json'), 'utf8')).models; } catch { /* costs show as "no price" */ }
 const priceNames = Object.keys(priceList).sort((a, b) => b.length - a.length);
 export function cost(model, u) {
   const name = priceNames.find(n => String(model).startsWith(n));
