@@ -20,6 +20,7 @@ Look at only the few files you need to judge the size.
 | **Tiny**: clear change in 1 or 2 files | Do it yourself, run the checks that cover it, commit on a branch. No agents. |
 | **Small**: one area, no API, database, login or payment change | One developer agent. You write the brief: goal, files it may edit, how to check it. No spec files. Read the diff yourself. |
 | **Medium**: several areas, or any API or database change | Follow `../team-build/SKILL.md` |
+| **New project**: an empty folder, or "start a new app" | Follow `../crew-new/SKILL.md` |
 | **Large**: several features or a whole product | Follow `../team-project/SKILL.md` |
 | Bug | Tiny or small if the cause is clear, otherwise follow `../team-fix/SKILL.md` |
 | Landing page | Follow `../landing-page/SKILL.md` |
@@ -36,5 +37,6 @@ For any route that uses agents, read `../crew/MODELS.md` and pass a `model` each
 Tell me in one line, for example: `Route: small. web-dev on sonnet.` Do not wait for a yes, except where the workflow says STOP.
 
 For medium and large jobs, if `docs/team/PROJECT.md` is missing, follow `../team-setup/SKILL.md` first.
+If this project has `.husky/checks.mjs`, its hooks check every commit and push. Write commit messages like `feat: add export`. When a hook stops you, fix the cause. Never use `--no-verify`.
 
 Never push, merge to the default branch or deploy without my yes.

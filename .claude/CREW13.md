@@ -1,6 +1,6 @@
 # Crew13, an agent team for Claude Code
 
-13 core agents, 3 design specialists, eight commands. Your main Claude session is the team lead.
+13 core agents, 3 design specialists, ten commands. Your main Claude session is the team lead.
 
 ## Use
 Type `/crew` and what you want, in any project:
@@ -15,6 +15,8 @@ You can also start one workflow yourself:
 
 | Command | When |
 |---|---|
+| `/crew-new <what you are building>` | A new project, with Husky, secret scan, commit rules and GitHub checks. |
+| `/crew-office` | Watch the agents work in a live building. `stop` closes it, `remove` takes out its hooks. |
 | `/team-build <feature or PRD path>` | A full feature. Stops for your approval before coding. |
 | `/team-project <brief or PRD path>` | A large project, milestone by milestone. `/team-project continue` carries on later. |
 | `/team-fix <bug>` | Find the cause, fix it, prove it with a test. |
@@ -39,6 +41,9 @@ The lead itself runs on whatever model your chat uses. Type `/model sonnet` befo
     planner -> architect -> YOU APPROVE -> developers in parallel -> checks -> fixes -> YOU APPROVE PR
 
 On medium and large jobs, agents share files in `docs/team/<feature>/` in your project: `spec.md`, `contract.md`, `tasks.md` and `test-report.md`. Each task owns its own files, so parallel developers do not overwrite each other.
+
+## The project guard
+`/crew-new` adds it to new projects, and `/team-setup` offers it for old ones. The script is `crew13/guard/guard.mjs`. Once a project has it, commit messages look like `feat: add export`, and a commit or push stops when a check fails. Fix the cause; do not skip the hook. To allow a blocked file on purpose, add its path to `"crewGuard": { "allow": [] }` in `package.json`.
 
 ## The design pack
 Ten public design skills are stored in `crew13/design/`, next to this file. They are not loaded into your chats, so they cost no tokens until a design agent opens one. `/crew-design` picks one for each job. The list of sources is in `skills/crew-design/SOURCES.txt`.

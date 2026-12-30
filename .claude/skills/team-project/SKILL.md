@@ -17,7 +17,7 @@ The project's memory is `docs/team/ROADMAP.md`, never this chat. Anyone must be 
 Read `docs/team/PROJECT.md`, `docs/team/ROADMAP.md` and the current milestone's folder. Compare them with `git status` and `git log`, trust the code where they disagree, and correct the roadmap. Tell me in three lines where we are, then go on from step 2.
 
 ## 1. Roadmap
-- If `docs/team/PROJECT.md` is missing, follow `../team-setup/SKILL.md` first.
+- In an empty folder, follow `../crew-new/SKILL.md` first, then come back here. Otherwise, if `docs/team/PROJECT.md` is missing, follow `../team-setup/SKILL.md` first.
 - Run `planner` to write `docs/team/BRIEF.md`: users, roles, modules, business rules, out of scope, open questions.
 - Run `architect` to write `docs/team/ARCHITECTURE.md`: system parts, folder structure, core data model, login and permissions, tenant isolation if needed, integrations, and the main technical decisions with reasons.
 - Write `docs/team/ROADMAP.md`:
@@ -25,7 +25,7 @@ Read `docs/team/PROJECT.md`, `docs/team/ROADMAP.md` and the current milestone's 
   - **Milestones**: ID | Goal | What I can see working at the end | Depends on | Status
   - **Decisions**: date, decision, reason
   - **Known problems**
-- Milestone rules: M1 is the smallest slice that runs end to end (login, one real screen, one API, database, tests). Each later milestone adds something I can use. Split any milestone with more than about 8 tasks.
+- Milestone rules: M1 is the smallest slice that runs end to end (login, one real screen, one API, database, tests), on top of the guard from `/crew-new`. Each later milestone adds something I can use. Split any milestone with more than about 8 tasks.
 - **STOP. Show me the open questions, main technical decisions and milestones. Wait for my approval.**
 
 ## 2. Build one milestone at a time
