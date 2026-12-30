@@ -16,7 +16,7 @@ You can also start one workflow yourself:
 | Command | When |
 |---|---|
 | `/crew-new <what you are building>` | A new project, with Husky, secret scan, commit rules and GitHub checks. |
-| `/crew-office` | Watch the agents work in a live 3D building. `stop` closes it, `remove` takes out its hooks. |
+| `/crew-office` | Watch the agents work in a live 3D building. Use it once, and it opens by itself with every crew job (`auto off` stops that). `stop` closes it, `remove` takes out its hooks. |
 | `/team-build <feature or PRD path>` | A full feature. Stops for your approval before coding. |
 | `/team-project <brief or PRD path>` | A large project, milestone by milestone. `/team-project continue` carries on later. |
 | `/team-fix <bug>` | Find the cause, fix it, prove it with a test. |

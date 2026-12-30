@@ -88,7 +88,7 @@ export function createOffice({ save = () => {}, saved = null, now = Date.now } =
 export function createHttp(office, port, quit = () => {}) {
   const files = new Map([['/', ['index.html', 'text/html']], ...['app', 'team', 'hq3d', 'flat', 'three'].map(f => [`/${f}.js`, [`${f}.js`, 'text/javascript']])]
     .map(([url, [file, type]]) => [url, [readFileSync(join(here, file)), `${type}; charset=utf-8`]])), clients = new Set();
-  const version = build(); let queued = false;
+  const version = build(); let queued = false, opened = 0, openedAt = 0;
   const push = () => { if (queued) return; queued = true; setTimeout(() => { queued = false; const d = `data: ${JSON.stringify(office.view())}\n\n`; for (const c of clients) c.write(d); }, 80); };
   const beat = setInterval(() => { for (const c of clients) c.write(': hi\n\n'); }, 25000); beat.unref();
   const server = createServer((q, r) => {
@@ -103,19 +103,24 @@ export function createHttp(office, port, quit = () => {}) {
       r.setHeader('content-security-policy', "default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; font-src data:; img-src data: blob:; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'");
       return end(200, ...files.get(path));
     }
-    if (q.method === 'GET' && path === '/health') return end(200, JSON.stringify({ app: 'crew13-office', version }), 'application/json');
+    if (q.method === 'GET' && path === '/health') return end(200, JSON.stringify({ app: 'crew13-office', version, pages: clients.size, opened }), 'application/json');
     if (q.method === 'GET' && path === '/stream') {
       if (clients.size >= 20) return end(503, 'Too many open pages');
       r.writeHead(200, { 'content-type': 'text/event-stream' }); r.write(`data: ${JSON.stringify(office.view())}\n\n`);
       clients.add(r); q.on('close', () => clients.delete(r)); return;
     }
     // A web page cannot send this header to us without permission, which we never give.
-    if (q.method === 'POST' && q.headers['x-crew13'] === '1' && (path === '/event' || path === '/quit')) {
+    if (q.method === 'POST' && q.headers['x-crew13'] === '1' && ['/event', '/quit', '/claim'].includes(path)) {
       let body = '', big = false;
       q.on('data', c => { body += c; if (body.length > 16384 && !big) { big = true; end(413, 'Too large'); q.destroy(); } });
       q.on('end', () => {
         if (big) return;
         if (path === '/quit') { end(200, 'ok'); return quit(); }
+        if (path === '/claim') { // says yes once, so that only one browser tab opens
+          const yes = body === 'force' || (!clients.size && Date.now() - openedAt > 20000);
+          if (yes) { opened++; openedAt = Date.now(); }
+          return end(200, yes ? 'open' : 'no');
+        }
         let ok = false; try { ok = office.onEvent(JSON.parse(body)); } catch { /* not JSON */ }
         end(ok ? 204 : 400); if (ok) push();
       });

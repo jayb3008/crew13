@@ -8,6 +8,9 @@ export const here = dirname(fileURLToPath(import.meta.url));
 export const PORT = +(process.env.CREW13_PORT || 1313);
 export const HOME = process.env.CLAUDE_CONFIG_DIR || join(homedir(), '.claude');
 export const DATA = join(HOME, 'crew13', 'office-data.json');
+export const AUTO_OFF = `${DATA}.auto-off`; // this file exists when you turned automatic opening off
+// A message that starts crew work, such as "/crew add export". /crew-office itself is not one.
+export const isCrewWork = p => /^\s*\/(crew|crew-new|crew-design|team-(build|project|fix|review|setup)|landing-page)(?=\s|$)/.test(String(p ?? ''));
 export const day = (t = Date.now()) => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 // Changes when Crew13 is updated, so that an office that is still open from before gets replaced.
 export const build = () => readdirSync(here).sort().map(f => { const s = statSync(join(here, f)); return `${f}:${s.size}:${Math.round(s.mtimeMs)}`; }).join('|');
@@ -62,7 +65,7 @@ export function shrink(h) {
   return null;
 }
 
-const priceList = JSON.parse(readFileSync(join(here, 'prices.json'), 'utf8')).models;
+let priceList = {}; try { priceList = JSON.parse(readFileSync(join(here, 'prices.json'), 'utf8')).models; } catch { /* costs show as "no price" */ }
 const priceNames = Object.keys(priceList).sort((a, b) => b.length - a.length);
 export function cost(model, u) {
   const name = priceNames.find(n => String(model).startsWith(n));
