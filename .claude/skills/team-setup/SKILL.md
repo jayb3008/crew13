@@ -18,5 +18,6 @@ Set up the agent team for this repository.
 3. Mark anything you could not confirm as `UNKNOWN`. Do not guess.
 4. If `docs/team/PROJECT.md` already exists, update it and keep what people added by hand.
 5. Show me the UNKNOWN items as one short list of questions, then save my answers in the file.
+6. If the project has no `.husky/checks.mjs`, tell me in one line that the guard (Husky hooks, secret scan, commit rules, GitHub checks) is not set up, and ask whether to add it. On my yes, on a clean branch, follow step 3 of `../crew-new/SKILL.md`, and show me the files it changed.
 
-For an empty repo, ask me for the product, stack and hosting, then write the file from my answers.
+For an empty repo, follow `../crew-new/SKILL.md` instead.

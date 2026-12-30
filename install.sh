@@ -71,7 +71,7 @@ main() {
   if [ -n "$design" ]; then
     if command -v git >/dev/null 2>&1; then
       local lib="$dest/.claude/crew13/design" name repo path
-      mkdir -p "$lib"; echo '*' > "$dest/.claude/crew13/.gitignore"
+      mkdir -p "$lib"; printf 'design/\noffice-data.json*\n' > "$dest/.claude/crew13/.gitignore"
       echo "Downloading the design pack..."
       while IFS='|' read -r name repo path; do
         [ -n "$name" ] || continue
@@ -94,5 +94,6 @@ main() {
 
   if [ -n "$failed" ]; then echo "Crew13 is installed, but these companion steps did not finish:$failed"; fi
   echo "Crew13 installed. Open a project, start claude, then type: /crew and what you want"
+  echo "New project: /crew-new   Watch the team work: /crew-office"
 }
 main "$@"

@@ -67,7 +67,7 @@
     if (Get-Command git -ErrorAction SilentlyContinue) {
       $lib = Join-Path $dest '.claude/crew13/design'
       New-Item -ItemType Directory -Force -Path $lib | Out-Null
-      Set-Content -LiteralPath (Join-Path $dest '.claude/crew13/.gitignore') -Value '*'
+      Set-Content -LiteralPath (Join-Path $dest '.claude/crew13/.gitignore') -Value "design/`noffice-data.json*"
       Write-Host 'Downloading the design pack...'
       $dtmp = Join-Path ([IO.Path]::GetTempPath()) ('crew13d-' + [guid]::NewGuid())
       New-Item -ItemType Directory -Path $dtmp | Out-Null
@@ -93,4 +93,5 @@
   }
   if ($failed) { Write-Host 'Crew13 is installed, but these companion steps did not finish:'; $failed | ForEach-Object { Write-Host "  $_" } }
   Write-Host 'Crew13 installed. Open a project, start claude, then type: /crew and what you want'
+  Write-Host 'New project: /crew-new   Watch the team work: /crew-office'
 }

@@ -33,6 +33,8 @@ Without the update option, the installer never replaces a file you already have.
 | Command | What it does |
 |---|---|
 | `/crew <anything>` | Picks the route, agents and models by itself. |
+| `/crew-new <what you are building>` | Starts a new project, with Husky, secret scanning and GitHub checks proven to work. |
+| `/crew-office` | Opens Crew13 HQ, where you watch the agents work. |
 | `/team-build <feature or PRD path>` | Builds a full feature, from spec to reviewed code. |
 | `/team-project <brief or PRD path>` | Builds a large project one milestone at a time. `/team-project continue` carries on in a new session. |
 | `/team-fix <bug>` | Finds the cause, makes the smallest fix and proves it with a test. |
@@ -40,6 +42,44 @@ Without the update option, the installer never replaces a file you already have.
 | `/crew-design <job>` | Designs or reviews screens, or makes a logo, poster, diagram or video. |
 | `/team-review [base branch]` | Checks a branch before a merge or client handover. |
 | `/team-setup` | Writes or refreshes the project profile. |
+
+## New projects start guarded
+
+`/crew-new` uses the framework's own generator, then adds the guard. `/team-setup` offers it for a project you already have.
+
+| When | What happens |
+|---|---|
+| Commit | Stops secrets, `.env` files, signing keys and files over 10 MB. ESLint and Prettier fix the files in the commit. |
+| Commit message | Must look like `feat: add UPI payment` |
+| Push | Lint, type-check and tests must pass, in every package |
+| Pull request | GitHub runs the same checks plus the build, a full secret scan and a check for unsafe packages. Public repos also get CodeQL. |
+| Every week | Dependabot suggests updates, after they have been out for 7 days |
+| Agents | Claude Code may not open `.env` files, skip the hooks or force-push |
+
+After setup it tries a fake secret, an `.env` file and a bad commit message, and shows you that each one was stopped. You can run it yourself in any JavaScript or TypeScript project:
+
+```bash
+node ~/.claude/crew13/guard/guard.mjs .          # set up and prove
+node ~/.claude/crew13/guard/guard.mjs . --check  # only prove
+```
+
+It needs Git and Node.js 22.22.1 or newer. npm, pnpm and yarn work; with yarn or bun, the unsafe-package check is skipped and says so. It never replaces your files, commits or pushes. Projects with no JavaScript get the secret, commit message and file checks only.
+
+## Crew13 HQ
+
+[![Crew13 HQ, a 3D building with agents working on its floors](docs/office/hq.webp)](https://jayb3008.github.io/crew13/office/)
+
+Type `/crew-office`. A page opens with a building where every agent has a desk. When Claude Code starts one, it rides the lift to its floor, the lights come on, and you see what it is doing. The page also shows who needs your OK, and today's tokens and cost for each agent.
+
+- **Look around:** drag to turn the building, scroll to zoom, and click a room or a person to go there. The buttons take you to each floor.
+- **Flat view** is a lighter pixel-art version. It opens by itself when a computer has no 3D graphics.
+
+- **Demo:** https://jayb3008.github.io/crew13/office/
+- **Private:** the server only answers your own computer. Your prompts, commands and file contents are never sent to it, only short notes such as "Editing payments.ts".
+- **Cost** is worked out from Claude Code's own logs at API list prices, in [prices.json](.claude/crew13/office/prices.json). On a Claude plan it is not an extra charge.
+- The first start adds hooks to your Claude Code settings and saves a backup. `/crew-office remove` takes them out again.
+
+It needs Node.js, and nothing to install. The 3D view uses [three.js](https://threejs.org) (MIT), which is included, so it also works without internet. The idea comes from [Claude Office](https://github.com/W17ant/Claude-Office) by W17ant. The building, art and code here are Crew13's own.
 
 ## Models
 
@@ -96,7 +136,7 @@ Figma and Stitch also need their own connection, and writing to Figma files need
 
 ## Remove
 
-In the `.claude` folder of your home folder (or your project), delete the 16 agent files above from `agents`, the `crew`, `crew-design`, `landing-page` and five `team-` folders from `skills`, `CREW13.md`, and the `crew13` folder.
+If you used Crew13 HQ, run `/crew-office remove` first. Then, in the `.claude` folder of your home folder (or your project), delete the 16 agent files above from `agents`, the `crew`, `crew-new`, `crew-office`, `crew-design`, `landing-page` and five `team-` folders from `skills`, `CREW13.md`, and the `crew13` folder.
 
 ## Licence
 
