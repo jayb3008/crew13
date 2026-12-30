@@ -1,6 +1,6 @@
 ---
 name: crew-office
-description: Open Crew13 HQ, a live building where you watch the agents work, see who needs you and what each one costs.
+description: Open Crew13 HQ, a live 3D building where you watch the agents work, see who needs you and what each one costs.
 argument-hint: "[nothing to open it, or: stop | status | remove]"
 disable-model-invocation: true
 ---

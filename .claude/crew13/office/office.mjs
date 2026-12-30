@@ -5,7 +5,7 @@ import { spawn } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { HOME, PORT, here } from './lib.mjs';
+import { HOME, PORT, build, here } from './lib.mjs';
 
 const url = `http://localhost:${PORT}`, settings = join(HOME, 'settings.json');
 export const EVENTS = ['SessionStart', 'SessionEnd', 'UserPromptSubmit', 'PreToolUse', 'PostToolUse', 'PostToolUseFailure', 'PermissionRequest', 'SubagentStart', 'SubagentStop', 'Stop', 'StopFailure'];
@@ -44,7 +44,9 @@ async function main(cmd) {
   if (cmd === 'start') {
     const added = edit(addHooks);
     console.log(added ? `Hooks added to ${settings}. Sessions that are already open may need a restart.` : 'Hooks were already in place.');
-    if (!await health()) {
+    let was = await health();
+    if (was && was.version !== build()) { await quit(); for (let i = 0; i < 20 && was; i++) { await new Promise(r => setTimeout(r, 100)); was = await health(); } }
+    if (!was) {
       spawn(process.execPath, [join(here, 'server.mjs')], { detached: true, stdio: 'ignore', windowsHide: true }).unref();
       let up = null; for (let i = 0; i < 30 && !up; i++) { await new Promise(r => setTimeout(r, 150)); up = await health(); }
       if (!up) throw new Error(`The office did not start. Port ${PORT} may be in use; try CREW13_PORT=1314 for both Claude Code and this command.`);

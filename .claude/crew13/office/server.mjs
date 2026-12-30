@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, readFileSync, realpathSync, renameSync, writeFil
 import { createServer } from 'node:http';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { DATA, PORT, day, here } from './lib.mjs';
+import { DATA, PORT, build, day, here } from './lib.mjs';
 
 const MIN = 60000;
 const str = (v, n = 90) => (typeof v === 'string' ? v.slice(0, n) : '');
@@ -86,8 +86,9 @@ export function createOffice({ save = () => {}, saved = null, now = Date.now } =
 }
 
 export function createHttp(office, port, quit = () => {}) {
-  const page = readFileSync(join(here, 'index.html')), clients = new Set();
-  let queued = false;
+  const files = new Map([['/', ['index.html', 'text/html']], ...['app', 'team', 'hq3d', 'flat', 'three'].map(f => [`/${f}.js`, [`${f}.js`, 'text/javascript']])]
+    .map(([url, [file, type]]) => [url, [readFileSync(join(here, file)), `${type}; charset=utf-8`]])), clients = new Set();
+  const version = build(); let queued = false;
   const push = () => { if (queued) return; queued = true; setTimeout(() => { queued = false; const d = `data: ${JSON.stringify(office.view())}\n\n`; for (const c of clients) c.write(d); }, 80); };
   const beat = setInterval(() => { for (const c of clients) c.write(': hi\n\n'); }, 25000); beat.unref();
   const server = createServer((q, r) => {
@@ -98,11 +99,11 @@ export function createHttp(office, port, quit = () => {}) {
     if (!hosts.includes(q.headers.host)) return end(403, 'Forbidden');
     if (q.headers.origin && !hosts.some(h => q.headers.origin === `http://${h}`)) return end(403, 'Forbidden');
     const path = q.url.split('?')[0];
-    if (q.method === 'GET' && path === '/') {
-      r.setHeader('content-security-policy', "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src data:; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'");
-      return end(200, page, 'text/html; charset=utf-8');
+    if (q.method === 'GET' && files.has(path)) {
+      r.setHeader('content-security-policy', "default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; font-src data:; img-src data: blob:; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'");
+      return end(200, ...files.get(path));
     }
-    if (q.method === 'GET' && path === '/health') return end(200, JSON.stringify({ app: 'crew13-office', pid: process.pid }), 'application/json');
+    if (q.method === 'GET' && path === '/health') return end(200, JSON.stringify({ app: 'crew13-office', version }), 'application/json');
     if (q.method === 'GET' && path === '/stream') {
       if (clients.size >= 20) return end(503, 'Too many open pages');
       r.writeHead(200, { 'content-type': 'text/event-stream' }); r.write(`data: ${JSON.stringify(office.view())}\n\n`);

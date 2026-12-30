@@ -67,16 +67,19 @@ It needs Git and Node.js 22.22.1 or newer. npm, pnpm and yarn work; with yarn or
 
 ## Crew13 HQ
 
-[![Crew13 HQ, a pixel-art building with agents working on its floors](docs/office/hq.webp)](https://jayb3008.github.io/crew13/office/)
+[![Crew13 HQ, a 3D building with agents working on its floors](docs/office/hq.webp)](https://jayb3008.github.io/crew13/office/)
 
 Type `/crew-office`. A page opens with a building where every agent has a desk. When Claude Code starts one, it rides the lift to its floor, the lights come on, and you see what it is doing. The page also shows who needs your OK, and today's tokens and cost for each agent.
 
-- **Try the demo:** https://jayb3008.github.io/crew13/office/
+- **Look around:** drag to turn the building, scroll to zoom, and click a room or a person to go there. The buttons take you to each floor.
+- **Flat view** is a lighter pixel-art version. It opens by itself when a computer has no 3D graphics.
+
+- **Demo:** https://jayb3008.github.io/crew13/office/
 - **Private:** the server only answers your own computer. Your prompts, commands and file contents are never sent to it, only short notes such as "Editing payments.ts".
 - **Cost** is worked out from Claude Code's own logs at API list prices, in [prices.json](.claude/crew13/office/prices.json). On a Claude plan it is not an extra charge.
 - The first start adds hooks to your Claude Code settings and saves a backup. `/crew-office remove` takes them out again.
 
-It needs Node.js, and nothing to install. The idea comes from [Claude Office](https://github.com/W17ant/Claude-Office) by W17ant. The building, art and code here are Crew13's own.
+It needs Node.js, and nothing to install. The 3D view uses [three.js](https://threejs.org) (MIT), which is included, so it also works without internet. The idea comes from [Claude Office](https://github.com/W17ant/Claude-Office) by W17ant. The building, art and code here are Crew13's own.
 
 ## Models
 

@@ -1,5 +1,5 @@
 // Shared by the hook and the server. No packages, only Node.
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -9,6 +9,8 @@ export const PORT = +(process.env.CREW13_PORT || 1313);
 export const HOME = process.env.CLAUDE_CONFIG_DIR || join(homedir(), '.claude');
 export const DATA = join(HOME, 'crew13', 'office-data.json');
 export const day = (t = Date.now()) => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+// Changes when Crew13 is updated, so that an office that is still open from before gets replaced.
+export const build = () => readdirSync(here).sort().map(f => { const s = statSync(join(here, f)); return `${f}:${s.size}:${Math.round(s.mtimeMs)}`; }).join('|');
 const cut = (s, n) => { s = String(s ?? '').replace(/\s+/g, ' ').trim(); return s.length > n ? s.slice(0, n - 1) + '…' : s; };
 const file = p => cut(basename(String(p ?? '').replaceAll('\\', '/')), 34);
 

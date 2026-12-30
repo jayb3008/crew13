@@ -95,6 +95,16 @@ test('other websites and computers are kept out', async () => {
   assert.equal((await state()).sessions.length, 0);
 });
 
+test('the page and its scripts are served, and nothing else', async () => {
+  for (const f of ['app', 'team', 'hq3d', 'flat', 'three']) { const r = await call(`/${f}.js`); assert.equal(r.code, 200, f); assert.match(r.headers['content-type'], /javascript/); }
+  for (const f of ['/server.mjs', '/prices.json', '/index.html/..', '/three.js/']) assert.equal((await call(f)).code, 404, f);
+});
+
+test('an office from before an update is replaced', async () => {
+  const old = JSON.parse((await call('/health')).body).version; writeFileSync(join(office, 'new.txt'), 'x'); cli('start', '--no-open');
+  assert.notEqual(JSON.parse((await call('/health')).body).version, old);
+});
+
 test('a closed office costs the hooks nothing, and remove takes them out', async () => {
   cli('stop'); await new Promise(r => setTimeout(r, 300));
   fire('PreToolUse', { tool_name: 'Read', tool_input: { file_path: 'a' } });
@@ -108,9 +118,9 @@ test('broken settings are left alone', () => {
 });
 
 test('the page knows every agent, and the website has the same files', () => {
-  const page = readFileSync(join(src, 'index.html'), 'utf8');
+  const page = readFileSync(join(src, 'team.js'), 'utf8');
   for (const f of readdirSync(join(repo, '.claude/agents'))) assert.match(page, new RegExp(`['\\s{]${f.replace('.md', '')}'?: \\[\\d+,`), f);
-  assert.equal(readFileSync(join(repo, 'docs/office/index.html'), 'utf8'), page, 'run: node tests/sync-site.mjs');
+  for (const f of ['index.html', 'app.js', 'team.js', 'hq3d.js', 'flat.js', 'three.js']) assert.ok(readFileSync(join(repo, 'docs/office', f)).equals(readFileSync(join(src, f))), `${f}: run node tests/sync-site.mjs`);
   const site = readFileSync(join(repo, 'docs/index.html'), 'utf8'), i = site.indexOf('id="data">') + 10;
   for (const { path, text } of JSON.parse(site.slice(i, site.indexOf('</script>', i)))) assert.equal(text, readFileSync(join(repo, path), 'utf8'), `${path}: run node tests/sync-site.mjs`);
 });
